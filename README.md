@@ -13,11 +13,11 @@ Project ini membahas perancangan sistem Hamming SECDED (Single Error Correction,
 ## Verifikasi ModelSim
 - Testbench decoder: 4 dari 4 skenario PASS.
 - Testbench gabungan encoder-decoder: 3 dari 3 kelompok pengujian berhasil.
-- Skenario meliputi data normal, single-bit error, overall parity error, dan deteksi double-bit error.
+- Skenario: data normal, single-bit error, overall parity error, dan deteksi double-bit error.
 
-## Sintesis dan STA Quartus
+## Sintesis dan STA Quartus Prime Lite
 - Top-level: `hamming_top`
-- Device target pada project: MAX 10 `10M08DAF484C8G`
+- Device: MAX 10 `10M08DAF484C8G`
 - Logic Elements: 622
 - Registers: 267
 - Compilation errors: 0
@@ -25,24 +25,35 @@ Project ini membahas perancangan sistem Hamming SECDED (Single Error Correction,
 - Setup Slack: -3.191 ns
 - TNS: -379.033 ns
 
-Hasil STA menunjukkan desain belum memenuhi timing constraint yang digunakan. Nilai Fmax tidak diklaim karena belum diperoleh pengukuran Fmax yang valid.
+Hasil STA Quartus menunjukkan desain belum memenuhi timing constraint yang digunakan. Fmax tidak diklaim karena belum diperoleh nilai Fmax yang valid.
 
-## Bukti yang tersedia
-- [Screenshot kode top-level hamming_top](rtl/hamming_top_reference.jpg)
-- [Laporan hasil implementasi](reports/IMPLEMENTATION_RESULTS.md)
-- [Laporan project (Markdown)](reports/LAPORAN.md)
+## Implementasi Fisik LibreLane
+Run yang didokumentasikan: `RUN_2026-12-17_20-40-05`, dijalankan pada lingkungan WSL Ubuntu oleh rekan menggunakan salinan project yang diberikan.
+- GDSII: `final/gds/hamming_top.gds` (sekitar 3.8 MB)
+- Hold worst slack (overall): 0.1146 ns
+- Hold TNS / hold violations: 0 / 0
+- Setup worst slack (overall): -2.0609 ns
+- Setup violation count (overall): 379
+- Max capacitance violations: 1
+- Max slew violations: 241
+- Magic DRC COUNT: 0
+- Netgen LVS: circuits match uniquely
+
+GDSII berhasil dibuat, dan pemeriksaan DRC/LVS pada output yang ditampilkan berhasil. Namun, STA post-PnR masih menunjukkan setup serta electrical violations. Versi tool, PDK, dan konfigurasi lengkap run belum disertakan sehingga hasil dicatat sesuai bukti terminal yang tersedia.
 
 ## Struktur Repository
-- `rtl/`: source RTL Verilog (source asli perlu disalin ke sini).
-- `tb/`: testbench simulasi (file asli perlu disalin ke sini).
-- `reports/`: laporan dan hasil implementasi.
-- `simulation/`: bukti hasil simulasi yang akan dilengkapi.
-- `quartus/screenshots/`: bukti hasil Quartus yang akan dilengkapi.
+- `rtl/`: source RTL Verilog.
+- `tb/`: testbench simulasi.
+- `simulation/`: bukti hasil simulasi ModelSim.
+- `quartus/screenshots/`: bukti hasil sintesis Quartus.
+- `librelane/`: bukti terminal dan hasil RTL-to-GDSII.
+- `reports/`: laporan project dan hasil implementasi.
 
 ## Tools
 - Verilog HDL
 - ModelSim
 - Intel Quartus Prime Lite
+- LibreLane (run pada lingkungan WSL Ubuntu rekan)
 
-## Status dan Batasan
-Dokumentasi hasil simulasi dan sintesis yang tersedia telah dicatat. Source RTL dan testbench asli belum diunggah karena perlu diambil dari file project lokal yang benar-benar digunakan saat pengujian. Tahap RTL-to-GDSII, DRC, dan LVS belum dilakukan.
+## Batasan
+Angka dan status pada repository terbatas pada vektor uji serta run yang didokumentasikan. Hasil LibreLane berasal dari lingkungan rekan; konfigurasi penuh dan artefak metrics belum tersedia di repository. Perbandingan hasil Quartus dan LibreLane harus mempertimbangkan perbedaan flow serta target implementasinya.
