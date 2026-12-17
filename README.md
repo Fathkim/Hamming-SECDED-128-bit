@@ -30,23 +30,26 @@ Hasil STA Quartus menunjukkan desain belum memenuhi timing constraint yang digun
 ## Implementasi Fisik LibreLane
 Run yang didokumentasikan: `RUN_2026-12-17_20-40-05`, dijalankan pada lingkungan WSL Ubuntu oleh rekan menggunakan salinan project yang diberikan.
 - GDSII: `final/gds/hamming_top.gds` (sekitar 3.8 MB)
-- Hold worst slack (overall): 0.1146 ns
-- Hold TNS / hold violations: 0 / 0
-- Setup worst slack (overall): -2.0609 ns
-- Setup violation count (overall): 379
+- Hold worst slack (overall): 0.1146 ns; hold TNS 0; hold violations 0
+- Setup worst slack (overall): -2.0609 ns; setup violations 379
 - Max capacitance violations: 1
 - Max slew violations: 241
 - Magic DRC COUNT: 0
 - Netgen LVS: circuits match uniquely
 
-GDSII berhasil dibuat, dan pemeriksaan DRC/LVS pada output yang ditampilkan berhasil. Namun, STA post-PnR masih menunjukkan setup serta electrical violations. Versi tool, PDK, dan konfigurasi lengkap run belum disertakan sehingga hasil dicatat sesuai bukti terminal yang tersedia.
+GDSII berhasil dibuat dan pemeriksaan DRC/LVS yang ditampilkan berhasil. Namun, STA post-PnR masih menunjukkan setup serta electrical violations. Versi tool, PDK, dan konfigurasi lengkap run belum disertakan sehingga hasil dicatat sesuai bukti terminal yang tersedia.
+
+## Dokumentasi
+- [Laporan project (Markdown)](reports/LAPORAN.md)
+- [Hasil detail LibreLane](librelane/RESULTS.md)
+- [Hasil sintesis dan simulasi](reports/IMPLEMENTATION_RESULTS.md)
 
 ## Struktur Repository
 - `rtl/`: source RTL Verilog.
 - `tb/`: testbench simulasi.
 - `simulation/`: bukti hasil simulasi ModelSim.
-- `quartus/screenshots/`: bukti hasil sintesis Quartus.
-- `librelane/`: bukti terminal dan hasil RTL-to-GDSII.
+- `quartus/screenshots/`: bukti hasil sintesis Quartus (belum dilengkapi).
+- `librelane/`: catatan hasil RTL-to-GDSII.
 - `reports/`: laporan project dan hasil implementasi.
 
 ## Tools
@@ -56,4 +59,4 @@ GDSII berhasil dibuat, dan pemeriksaan DRC/LVS pada output yang ditampilkan berh
 - LibreLane (run pada lingkungan WSL Ubuntu rekan)
 
 ## Batasan
-Angka dan status pada repository terbatas pada vektor uji serta run yang didokumentasikan. Hasil LibreLane berasal dari lingkungan rekan; konfigurasi penuh dan artefak metrics belum tersedia di repository. Perbandingan hasil Quartus dan LibreLane harus mempertimbangkan perbedaan flow serta target implementasinya.
+Angka dan status pada repository terbatas pada vektor uji serta run yang didokumentasikan. Hasil LibreLane berasal dari lingkungan rekan; konfigurasi penuh dan artefak metrics/GDSII belum tersedia di repository. Perbandingan hasil Quartus dan LibreLane harus mempertimbangkan perbedaan flow serta target implementasinya.
