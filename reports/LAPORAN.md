@@ -1,7 +1,7 @@
 # Laporan Tugas Individu: Hamming SECDED 128-bit
 
 **Nama:** Muhammad Fathan Hakim  
-**NIM:** ........................................  
+**NIM:** 101032400110 
 **Kelas:** TK4806
 
 ## 1. Ringkasan Proyek
