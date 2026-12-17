@@ -1,0 +1,11 @@
+{
+  "DESIGN_NAME": "hamming_top",
+  "VERILOG_FILES": [
+    "dir::src/hamming_top.v",
+    "dir::src/hamming_encoder.v",
+    "dir::src/hamming_decoder.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 12.5,
+  "PDK": "sky130A"
+}
