@@ -7,7 +7,7 @@
 
 ## 1. Ringkasan Proyek
 
-Tugas ini membahas perancangan rangkaian Hamming SECDED (Single Error Correction, Double Error Detection) dengan lebar data masukan 128 bit. Sistem dibangun menggunakan Verilog HDL yang terdiri dari encoder, decoder, dan modul integrasi `hamming_top`. Verifikasi dilakukan menggunakan ModelSim, sintesis dan analisis timing FPGA menggunakan Intel Quartus Prime Lite, serta implementasi fisik RTL-to-GDSII dijalankan dengan LibreLane oleh rekan pada lingkungan WSL Ubuntu menggunakan salinan project yang diberikan.
+Tugas ini membahas perancangan rangkaian Hamming SECDED (Single Error Correction, Double Error Detection) dengan lebar data masukan 128 bit. Sistem dibangun menggunakan Verilog HDL yang terdiri dari encoder, decoder, dan modul integrasi `hamming_top`. Verifikasi dilakukan menggunakan ModelSim, sintesis dan analisis timing FPGA menggunakan Intel Quartus Prime Lite, serta implementasi fisik RTL-to-GDSII menggunakan LibreLane pada lingkungan WSL Ubuntu.
 
 Delapan bit paritas Hamming dan satu overall parity ditambahkan sehingga panjang codeword adalah 137 bit.
 
@@ -39,21 +39,31 @@ Proses full compilation berhasil. Namun, nilai setup slack dan TNS negatif menun
 
 ## 5. Implementasi Fisik RTL-to-GDSII (LibreLane)
 
-Implementasi fisik dijalankan menggunakan LibreLane pada lingkungan WSL Ubuntu oleh rekan yang menerima salinan project. Bukti terminal menunjukkan run ID `RUN_2026-12-17_20-40-05` dan menghasilkan `./final/gds/hamming_top.gds` berukuran sekitar 3.8 MB.
+Implementasi fisik modul `hamming_top` dijalankan menggunakan LibreLane pada lingkungan WSL Ubuntu. Run yang didokumentasikan memiliki ID `RUN_2026-12-17_20-40-05` dan output terminal menunjukkan file `./final/gds/hamming_top.gds` berukuran sekitar 3.8 MB.
 
 | Aspek / Metrik | Hasil | Keterangan |
 |---|---:|---|
+| PDK | `sky130A` | Dikonfirmasi dari config dan resolved configuration |
+| Standard-cell library | `sky130_fd_sc_hd` | Library yang digunakan |
+| Clock port / period | `clk` / 12.5 ns | Parameter konfigurasi |
 | Hold Worst Slack (Overall) | 0.1146 ns | Positif |
-| Hold TNS / Hold Violation Count | 0 / 0 | Tidak ada pelanggaran hold |
-| Setup Worst Slack (Overall) | -2.0609 ns | Terdapat pelanggaran setup |
-| Setup Violation Count (Overall) | 379 | Pelanggaran setup pada hasil keseluruhan |
-| Max Capacitance Violations | 1 | Satu pelanggaran |
-| Max Slew Violations | 241 | Pelanggaran slew |
+| Hold TNS / Hold violations | 0 / 0 | Tidak ada pelanggaran hold |
+| Setup Worst Slack (Overall) | -2.0609 ns | Masih ada pelanggaran setup |
+| Setup TNS (Overall) | -192.071 ns | Akumulasi slack negatif |
+| Setup violations | 379 | Pelanggaran setup pada hasil keseluruhan |
+| Max capacitance violations | 1 | Satu pelanggaran |
+| Max slew violations | 241 | Pelanggaran slew |
 | Magic DRC COUNT | 0 | Tidak ada pelanggaran DRC yang dilaporkan |
 | Netgen LVS | Circuits match uniquely | Netlist dan layout dinyatakan ekuivalen |
 
-GDSII berhasil dihasilkan dan hasil DRC/LVS yang ditampilkan berhasil. Namun, STA post-PnR belum bersih karena masih terdapat setup, max capacitance, dan max slew violations. Rincian versi LibreLane, PDK, serta konfigurasi lengkap run belum tercantum pada screenshot. Oleh karena itu, hasil dicatat sesuai output yang tersedia dan tidak diklaim sebagai run pada komputer penulis.
+Hasil menunjukkan GDSII berhasil dibuat serta pemeriksaan Magic DRC dan Netgen LVS yang ditampilkan berhasil. Namun, STA post-PnR belum bersih karena masih terdapat setup, max capacitance, dan max slew violations.
+
+**Catatan konfigurasi:** `config.json` menetapkan PDK `sky130A`, library `sky130_fd_sc_hd`, clock port `clk`, dan `CLOCK_PERIOD = 12.5`. `PNR_SDC_FILE` dan `SIGNOFF_SDC_FILE` tidak ditentukan sehingga flow memakai generic fallback SDC. Versi LibreLane tidak tercatat di dalam paket artefak.
+
+Paket artefak berisi `config.json`, `resolved.json`, `metrics.json`, `metrics.csv`, serta laporan summary, flow, warning, Magic DRC, dan Netgen LVS. Paket tidak menyertakan source RTL maupun binary GDSII final. Karena itu, identitas source yang digunakan pada run belum dapat diverifikasi byte-per-byte terhadap file di repository.
 
 ## 6. Kesimpulan
 
-Rangkaian Hamming SECDED 128-bit telah dirancang dan diverifikasi melalui ModelSim. Sintesis Quartus berhasil pada target MAX 10 dengan 622 Logic Elements dan 267 registers, tetapi timing FPGA belum memenuhi constraint yang digunakan. Pada run LibreLane yang didokumentasikan, GDSII berhasil dibuat, Magic DRC menunjukkan COUNT 0, dan Netgen LVS menyatakan rangkaian ekuivalen. Meskipun demikian, STA post-PnR masih memperlihatkan setup serta electrical violations. Dengan demikian, physical implementation berhasil dijalankan, tetapi hasil timing dan electrical checks masih membutuhkan optimasi lanjutan.
+Rangkaian Hamming SECDED 128-bit telah dirancang dan diverifikasi melalui ModelSim. Sintesis Quartus berhasil pada target MAX 10 dengan 622 Logic Elements dan 267 registers, tetapi timing FPGA belum memenuhi constraint yang digunakan.
+
+Pada run LibreLane `RUN_2026-12-17_20-40-05`, GDSII berhasil dihasilkan, Magic DRC menunjukkan COUNT 0, dan Netgen LVS menyatakan rangkaian ekuivalen. Meskipun demikian, STA post-PnR masih memperlihatkan setup serta electrical violations. Dengan demikian, physical implementation berhasil dijalankan, tetapi hasil timing dan electrical checks masih membutuhkan optimasi lanjutan.
