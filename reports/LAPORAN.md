@@ -1,59 +1,59 @@
-# Laporan Tugas Individu: Hamming SECDED 128-bit
+# Laporan Tugas Individu: Perancangan Hamming SECDED 128-bit
 
 **Nama:** Muhammad Fathan Hakim  
-**NIM:** 101032400110 
-**Kelas:** TK4806
+**NIM:** 101032400110  
+**Kelas:** TK4806  
+**GitHub:** https://github.com/Fathkim/Hamming-SECDED-128-bit
 
 ## 1. Ringkasan Proyek
 
-Tugas ini membahas perancangan rangkaian Hamming SECDED (Single Error Correction, Double Error Detection) dengan lebar data masukan 128 bit. Sistem dibuat menggunakan Verilog HDL dan terdiri dari encoder, decoder, serta modul integrasi `hamming_top`. Verifikasi fungsional dilakukan menggunakan ModelSim, sedangkan sintesis dan analisis timing dilakukan menggunakan Intel Quartus Prime Lite.
+Tugas ini membahas perancangan rangkaian Hamming SECDED (Single Error Correction, Double Error Detection) dengan lebar data masukan 128 bit. Sistem dibangun menggunakan Verilog HDL yang terdiri dari encoder, decoder, dan modul integrasi `hamming_top`. Verifikasi dilakukan menggunakan ModelSim, sintesis dan analisis timing FPGA menggunakan Intel Quartus Prime Lite, serta implementasi fisik RTL-to-GDSII dijalankan dengan LibreLane oleh rekan pada lingkungan WSL Ubuntu menggunakan salinan project yang diberikan.
 
-Delapan bit paritas Hamming ditambahkan pada 128 bit data, kemudian ditambahkan satu overall parity bit. Panjang codeword yang digunakan adalah 137 bit.
+Delapan bit paritas Hamming dan satu overall parity ditambahkan sehingga panjang codeword adalah 137 bit.
 
 ## 2. Verifikasi Fungsional RTL (ModelSim)
 
-Pengujian decoder mencakup empat skenario:
-1. Data normal.
-2. Single-bit error pada bit data.
-3. Error pada overall parity.
-4. Deteksi double-bit error.
+Testbench decoder mencakup data normal, single-bit error pada data, error overall parity, dan deteksi double-bit error. Keempat skenario memperoleh PASS. Testbench gabungan encoder-decoder melaporkan tiga kelompok pengujian berhasil: reset, data normal, single-bit error berhasil dikoreksi, serta double-bit error berhasil dideteksi.
 
-**Hasil:** 4 dari 4 skenario decoder memperoleh status PASS.
+Hasil berlaku untuk vektor uji yang dijalankan dan bukan pengujian menyeluruh atas seluruh kemungkinan pola error.
 
-Pengujian gabungan encoder-decoder mencakup reset, data normal, koreksi single-bit error, dan deteksi double-bit error. Transcript ModelSim menunjukkan seluruh kelompok pengujian yang dijalankan berhasil (3 dari 3).
+## 3. Integrasi Modul RTL
 
-**Batas pengujian:** hasil tersebut berlaku untuk vektor uji pada testbench yang dijalankan, bukan pengujian menyeluruh terhadap setiap kemungkinan posisi error. Double-bit error dideteksi tetapi tidak dikoreksi, sesuai karakteristik SECDED.
+Modul `hamming_top` menghubungkan encoder dan decoder. Encoder menerima `data_in[127:0]` dan menghasilkan `codeword[136:0]`, yang kemudian diteruskan ke decoder. Kedua modul menggunakan sinyal `clk` dan `rst_n` yang sama. Keluaran sistem meliputi `data_out[127:0]`, `single_error`, dan `double_error`.
 
-## 3. Sintesis dan Static Timing Analysis FPGA (Intel Quartus Prime Lite)
-
-Sintesis dilakukan dengan top-level entity `hamming_top` pada target MAX 10 `10M08DAF484C8G`.
-
-| Parameter | Hasil | Keterangan |
-|---|---:|---|
-| Top-level entity | `hamming_top` | Entitas utama desain |
-| Family / Device | MAX 10 / 10M08DAF484C8G | Target kompilasi Quartus |
-| Total Logic Elements | 622 | Penggunaan sumber daya logika |
-| Total Registers | 267 | Jumlah register / flip-flop |
-| Compilation Errors | 0 | Tidak terdapat error kompilasi |
-| Compilation Warnings | 861 | Peringatan yang dilaporkan Quartus |
-
-### Static Timing Analysis
-
-Pada Setup Summary untuk clock `clk`, diperoleh:
+## 4. Sintesis dan Static Timing Analysis FPGA (Intel Quartus Prime Lite)
 
 | Parameter | Hasil |
 |---|---:|
+| Top-Level Entity | `hamming_top` |
+| Family / Device | MAX 10 / 10M08DAF484C8G |
+| Total Logic Elements | 622 / 8,064 (8%) |
+| Total Registers | 267 |
+| Compilation Errors | 0 |
+| Compilation Warnings | 861 |
+| Clock | `clk` |
 | Setup Slack | -3191 ps (-3.191 ns) |
-| Total Negative Slack (TNS) | -379.033 ns |
+| TNS | -379.033 ns |
 
-Slack dan TNS yang bernilai negatif menunjukkan bahwa desain belum memenuhi persyaratan timing berdasarkan constraint yang digunakan. Tidak ada nilai Fmax valid yang dicantumkan, sehingga laporan ini tidak mengklaim frekuensi maksimum operasi.
+Proses full compilation berhasil. Namun, nilai setup slack dan TNS negatif menunjukkan bahwa desain belum memenuhi persyaratan timing berdasarkan constraint Quartus yang digunakan. Nilai Fmax tidak dicantumkan karena belum diperoleh nilai Fmax valid.
 
-## 4. Kesimpulan
+## 5. Implementasi Fisik RTL-to-GDSII (LibreLane)
 
-Rangkaian Hamming SECDED 128-bit telah dirancang dan diuji melalui ModelSim. Testbench decoder memperoleh 4/4 PASS dan pengujian gabungan encoder-decoder memperoleh 3/3 kelompok pengujian berhasil. Sintesis Quartus berhasil dengan 622 Logic Elements dan 267 registers pada target MAX 10 10M08DAF484C8G.
+Implementasi fisik dijalankan menggunakan LibreLane pada lingkungan WSL Ubuntu oleh rekan yang menerima salinan project. Bukti terminal menunjukkan run ID `RUN_2026-12-17_20-40-05` dan menghasilkan `./final/gds/hamming_top.gds` berukuran sekitar 3.8 MB.
 
-Meskipun kompilasi berhasil, hasil STA menunjukkan Setup Slack -3.191 ns dan TNS -379.033 ns, sehingga timing desain belum memenuhi constraint yang digunakan.
+| Aspek / Metrik | Hasil | Keterangan |
+|---|---:|---|
+| Hold Worst Slack (Overall) | 0.1146 ns | Positif |
+| Hold TNS / Hold Violation Count | 0 / 0 | Tidak ada pelanggaran hold |
+| Setup Worst Slack (Overall) | -2.0609 ns | Terdapat pelanggaran setup |
+| Setup Violation Count (Overall) | 379 | Pelanggaran setup pada hasil keseluruhan |
+| Max Capacitance Violations | 1 | Satu pelanggaran |
+| Max Slew Violations | 241 | Pelanggaran slew |
+| Magic DRC COUNT | 0 | Tidak ada pelanggaran DRC yang dilaporkan |
+| Netgen LVS | Circuits match uniquely | Netlist dan layout dinyatakan ekuivalen |
 
-## 5. Batas Cakupan Repository
+GDSII berhasil dihasilkan dan hasil DRC/LVS yang ditampilkan berhasil. Namun, STA post-PnR belum bersih karena masih terdapat setup, max capacitance, dan max slew violations. Rincian versi LibreLane, PDK, serta konfigurasi lengkap run belum tercantum pada screenshot. Oleh karena itu, hasil dicatat sesuai output yang tersedia dan tidak diklaim sebagai run pada komputer penulis.
 
-Dokumen ini mencatat tahap yang sudah dilakukan. Implementasi RTL-to-GDSII, DRC, dan LVS belum dilakukan. File source Verilog dan testbench asli yang digunakan pada pengujian perlu disalin dari project lokal sebelum repository dianggap lengkap.
+## 6. Kesimpulan
+
+Rangkaian Hamming SECDED 128-bit telah dirancang dan diverifikasi melalui ModelSim. Sintesis Quartus berhasil pada target MAX 10 dengan 622 Logic Elements dan 267 registers, tetapi timing FPGA belum memenuhi constraint yang digunakan. Pada run LibreLane yang didokumentasikan, GDSII berhasil dibuat, Magic DRC menunjukkan COUNT 0, dan Netgen LVS menyatakan rangkaian ekuivalen. Meskipun demikian, STA post-PnR masih memperlihatkan setup serta electrical violations. Dengan demikian, physical implementation berhasil dijalankan, tetapi hasil timing dan electrical checks masih membutuhkan optimasi lanjutan.
