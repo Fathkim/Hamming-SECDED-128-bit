@@ -56,7 +56,7 @@ GDSII berhasil dibuat dan pemeriksaan DRC/LVS yang ditampilkan berhasil. Namun, 
 - Verilog HDL
 - ModelSim
 - Intel Quartus Prime Lite
-- LibreLane (run pada lingkungan WSL Ubuntu rekan)
+- LibreLane (lingkungan WSL Ubuntu)
 
 ## Batasan
 Angka dan status pada repository terbatas pada vektor uji serta run yang didokumentasikan. Konfigurasi LibreLane tersedia pada paket artefak yang diperiksa, tetapi source RTL dan berkas GDSII final belum tersedia di repository. Identitas source yang dipakai pada run belum dapat diverifikasi byte-per-byte. Perbandingan hasil Quartus dan LibreLane harus mempertimbangkan perbedaan flow serta target implementasinya.
